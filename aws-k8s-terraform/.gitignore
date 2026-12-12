@@ -1,0 +1,12 @@
+# Terraform state and local binaries
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.binary
+crash.log
+
+# Generated private keys and local logs
+Output/
+*.pem
+*.key
