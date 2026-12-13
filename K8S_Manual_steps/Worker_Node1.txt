@@ -1,0 +1,145 @@
+ubuntu@ip-10-0-1-10:~$ ssh worker1
+The authenticity of host 'worker1 (10.0.2.11)' can't be established.
+ED25519 key fingerprint is SHA256:VNUg+k7N4mnMQ07O2LdbSQHp0PVOanoV1XEsGamEUKQ.
+This host key is known by the following other names/addresses:
+    ~/.ssh/known_hosts:1: [hashed name]
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'worker1' (ED25519) to the list of known hosts.
+Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 7.0.0-1021-aws x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Sun Dec 13 06:17:47 UTC 2026
+
+  System load:  0.01              Temperature:           -273.1 C
+  Usage of /:   9.8% of 28.02GB   Processes:             121
+  Memory usage: 16%               Users logged in:       0
+  Swap usage:   0%                IPv4 address for ens5: 10.0.2.11
+
+
+Expanded Security Maintenance for Applications is not enabled.
+
+3 updates can be applied immediately.
+3 of these updates are standard security updates.
+To see these additional updates run: apt list --upgradable
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+New release '26.04.1 LTS' available.
+Run 'do-release-upgrade' to upgrade to it.
+
+
+Last login: Sun Dec 13 06:01:26 2026 from 10.0.1.10
+ubuntu@ip-10-0-2-11:~$ sudo hostnamectl set-hostname worker1
+ubuntu@ip-10-0-2-11:~$ sudo apt-get install -y conntrack
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following NEW packages will be installed:
+  conntrack
+0 upgraded, 1 newly installed, 0 to remove and 3 not upgraded.
+Need to get 37.9 kB of archives.
+After this operation, 119 kB of additional disk space will be used.
+Get:1 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 conntrack amd64 1:1.4.8-1ubuntu1 [37.9 kB]
+Fetched 37.9 kB in 0s (1512 kB/s)
+Selecting previously unselected package conntrack.
+(Reading database ... 79548 files and directories currently installed.)
+Preparing to unpack .../conntrack_1%3a1.4.8-1ubuntu1_amd64.deb ...
+Unpacking conntrack (1:1.4.8-1ubuntu1) ...
+Setting up conntrack (1:1.4.8-1ubuntu1) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Scanning processes...
+Scanning linux images...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+ubuntu@ip-10-0-2-11:~$ ^C
+ubuntu@ip-10-0-2-11:~$ kubeadm join 10.0.1.10:6443 --token 6f88u4.snggicecdll24rzs --discovery-token-ca-cert-hash sha256:d59d7a459fc782e168403afa799ed3844c6e687f4dc24a6dc01e5adc414902af
+[preflight] Running pre-flight checks
+error execution phase preflight: [preflight] Some fatal errors occurred:
+        [ERROR IsPrivilegedUser]: user is not running as root
+[preflight] If you know what you are doing, you can make a check non-fatal with `--ignore-preflight-errors=...`
+To see the stack trace of this error execute with --v=5 or higher
+ubuntu@ip-10-0-2-11:~$ ^C
+ubuntu@ip-10-0-2-11:~$ sudo kubeadm join 10.0.1.10:6443 --token 6f88u4.snggicecdll24rzs --discovery-token-ca-cert-hash sha256:d59d7a459fc782e168403afa799ed3844c6e687f4dc24a6dc01e5adc414902af
+[preflight] Running pre-flight checks
+[preflight] Reading configuration from the cluster...
+[preflight] FYI: You can look at this config file with 'kubectl -n kube-system get cm kubeadm-config -o yaml'
+[kubelet-start] Writing kubelet configuration to file "/var/lib/kubelet/config.yaml"
+[kubelet-start] Writing kubelet environment file with flags to file "/var/lib/kubelet/kubeadm-flags.env"
+[kubelet-start] Starting the kubelet
+[kubelet-check] Waiting for a healthy kubelet at http://127.0.0.1:10248/healthz. This can take up to 4m0s
+[kubelet-check] The kubelet is healthy after 1.00175835s
+[kubelet-start] Waiting for the kubelet to perform the TLS Bootstrap
+
+This node has joined the cluster:
+* Certificate signing request was sent to apiserver and a response was received.
+* The Kubelet was informed of the new secure connection details.
+
+Run 'kubectl get nodes' on the control-plane to see this node join the cluster.
+
+ubuntu@ip-10-0-2-11:~$ exit
+logout
+Connection to worker1 closed.
+ubuntu@ip-10-0-1-10:~$ ssh worker1
+Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 7.0.0-1021-aws x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Sun Dec 13 06:21:42 UTC 2026
+
+  System load:  0.13               Temperature:           -273.1 C
+  Usage of /:   13.6% of 28.02GB   Processes:             152
+  Memory usage: 27%                Users logged in:       0
+  Swap usage:   0%                 IPv4 address for ens5: 10.0.2.11
+
+
+Expanded Security Maintenance for Applications is not enabled.
+
+3 updates can be applied immediately.
+3 of these updates are standard security updates.
+To see these additional updates run: apt list --upgradable
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+New release '26.04.1 LTS' available.
+Run 'do-release-upgrade' to upgrade to it.
+
+
+Last login: Sun Dec 13 06:17:48 2026 from 10.0.1.10
+ubuntu@worker1:~$ sudo mkdir -p /mnt/nfs/shared
+echo "10.0.1.10:/srv/nfs/shared /mnt/nfs/shared nfs defaults,_netdev 0 0" | sudo tee -a /etc/fstab
+sudo mount -a
+df -h /mnt/nfs/shared
+10.0.1.10:/srv/nfs/shared /mnt/nfs/shared nfs defaults,_netdev 0 0
+mount: (hint) your fstab has been modified, but systemd still uses
+       the old version; use 'systemctl daemon-reload' to reload.
+Filesystem                 Size  Used Avail Use% Mounted on
+10.0.1.10:/srv/nfs/shared   29G  4.5G   24G  16% /mnt/nfs/shared
+ubuntu@worker1:~$ df -h
+Filesystem                 Size  Used Avail Use% Mounted on
+/dev/root                   29G  3.9G   25G  14% /
+tmpfs                      953M     0  953M   0% /dev/shm
+tmpfs                      382M  1.5M  380M   1% /run
+tmpfs                      5.0M     0  5.0M   0% /run/lock
+efivarfs                   128K  3.1K  120K   3% /sys/firmware/efi/efivars
+/dev/nvme0n1p16            881M  114M  706M  14% /boot
+/dev/nvme0n1p15            105M  6.2M   99M   6% /boot/efi
+tmpfs                      191M   12K  191M   1% /run/user/1000
+10.0.1.10:/srv/nfs/shared   29G  4.5G   24G  16% /mnt/nfs/shared
+ubuntu@worker1:~$ exit
+logout
+Connection to worker1 closed.
