@@ -1,0 +1,71 @@
+---
+- name: Install PostgreSQL and Python psycopg2 adapter
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+
+- name: Ensure PostgreSQL service is started and enabled
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Configure PostgreSQL to listen on private network
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/16/main/postgresql.conf
+    regexp: "^#?listen_addresses"
+    line: "listen_addresses = '*'"
+  notify: Restart PostgreSQL
+
+- name: Allow private VPC connections in pg_hba.conf
+  community.postgresql.postgresql_pg_hba:
+    dest: /etc/postgresql/16/main/pg_hba.conf
+    contype: host
+    databases: "{{ db_name }}"
+    users: "{{ db_user }}"
+    source: 10.0.0.0/16
+    method: scram-sha-256
+  notify: Restart PostgreSQL
+
+- name: Create application database
+  become_user: postgres
+  community.postgresql.postgresql_db:
+    name: "{{ db_name }}"
+    state: present
+
+- name: Create application database user
+  become_user: postgres
+  community.postgresql.postgresql_user:
+    name: "{{ db_user }}"
+    password: "{{ db_password }}"
+    state: present
+  no_log: true
+
+- name: Grant database privileges to application user
+  become_user: postgres
+  community.postgresql.postgresql_privs:
+    login_db: "{{ db_name }}"
+    privs: ALL
+    type: database
+    obj: "{{ db_name }}"
+    role: "{{ db_user }}"
+
+- name: Ensure custom facts directory exists
+  ansible.builtin.file:
+    path: /etc/ansible/facts.d
+    state: directory
+    mode: "0755"
+
+- name: Deploy custom local fact for DB discovery
+  ansible.builtin.copy:
+    dest: /etc/ansible/facts.d/db_metadata.fact
+    mode: "0644"
+    content: |
+      {
+        "db_name": "{{ db_name }}",
+        "db_port": 5432,
+        "db_host": "{{ ansible_default_ipv4.address }}"
+      }

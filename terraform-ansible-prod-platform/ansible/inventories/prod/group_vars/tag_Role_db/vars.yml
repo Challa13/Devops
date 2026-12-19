@@ -1,0 +1,4 @@
+---
+db_name: prod_app_db
+db_user: app_service
+db_password: "{{ vault_db_password }}"

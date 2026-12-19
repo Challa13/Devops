@@ -1,0 +1,7 @@
+---
+env: prod
+app_port: 8080
+app_dir: /opt/webapp
+devops_users:
+  - name: deploy_admin
+    groups: sudo

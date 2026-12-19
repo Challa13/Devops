@@ -1,0 +1,59 @@
+---
+- name: 1. Baseline Security & OS Hardening
+  hosts: all
+  become: true
+  gather_facts: true
+  tags: [baseline, security]
+  roles:
+    - common
+
+- name: 2. Configure Database Tier
+  hosts: tag_Role_db
+  become: true
+  tags: [database]
+  roles:
+    - postgres
+
+- name: 3. Rolling Application Deployment
+  hosts: tag_Role_app
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+  tags: [deploy]
+  pre_tasks:
+    - name: Create local deployment lock on control node
+      ansible.builtin.file:
+        path: "/tmp/deploy_{{ inventory_hostname }}.lock"
+        state: touch
+      delegate_to: localhost
+      become: false
+
+  roles:
+    - app
+
+  post_tasks:
+    - name: Flush handlers so webapp starts before health check
+      ansible.builtin.meta: flush_handlers
+
+    - name: Run custom Python health check module with retry loop
+      check_app_health:
+        url: "http://{{ ansible_default_ipv4.address }}:{{ app_port }}/health"
+        expected_status: 200
+      register: health_check
+      retries: 3
+      delay: 3
+      until: health_check.status == 200
+
+    - name: Remove local deployment lock
+      ansible.builtin.file:
+        path: "/tmp/deploy_{{ inventory_hostname }}.lock"
+        state: absent
+      delegate_to: localhost
+      become: false
+
+- name: 4. Configure Nginx Reverse Proxy
+  hosts: tag_Role_web
+  become: true
+  tags: [proxy, config]
+  roles:
+    - nginx

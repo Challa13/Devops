@@ -1,0 +1,12 @@
+plugin: amazon.aws.aws_ec2
+regions:
+  - us-east-1
+filters:
+  instance-state-name: running
+  tag:Env: prod
+keyed_groups:
+  - key: tags.Role
+    prefix: tag_Role
+    separator: "_"
+compose:
+  ansible_host: private_ip_address

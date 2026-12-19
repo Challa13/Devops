@@ -1,0 +1,13 @@
+[Unit]
+Description=Production Python Microservice
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory={{ app_dir }}
+Environment="DB_HOST={{ hostvars[groups['tag_Role_db'][0]]['ansible_local']['db_metadata']['db_host'] | default('127.0.0.1') }}"
+ExecStart=/usr/bin/python3 {{ app_dir }}/server.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

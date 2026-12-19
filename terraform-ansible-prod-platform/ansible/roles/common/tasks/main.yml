@@ -1,0 +1,35 @@
+---
+- name: Update apt cache on Debian/Ubuntu systems
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_os_family == "Debian"
+
+- name: Install baseline security and monitoring packages
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - ufw
+    - fail2ban
+    - curl
+    - jq
+
+- name: Create DevOps administrative users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups }}"
+    shell: /bin/bash
+    append: true
+  loop: "{{ devops_users }}"
+
+- name: Harden SSH configuration (Disable root login & password auth)
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    validate: "/usr/sbin/sshd -t -f %s"
+  loop:
+    - { regexp: "^#?PermitRootLogin", line: "PermitRootLogin no" }
+    - { regexp: "^#?PasswordAuthentication", line: "PasswordAuthentication no" }
+  notify: Restart SSH

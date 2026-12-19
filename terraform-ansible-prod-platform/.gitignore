@@ -1,0 +1,8 @@
+*.pem
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+ansible/inventories/prod/group_vars/db_servers/vault.yml
+*.retry
+__pycache__/

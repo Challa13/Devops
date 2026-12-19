@@ -1,0 +1,21 @@
+upstream backend_cluster {
+{% for host in groups['tag_Role_app'] %}
+    server {{ hostvars[host]['ansible_default_ipv4']['address'] }}:{{ app_port }};
+{% endfor %}
+}
+
+server {
+    listen 80;
+    server_name _;
+
+{% if env == 'prod' %}
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-Content-Type-Options "nosniff";
+{% endif %}
+
+    location / {
+        proxy_pass http://backend_cluster;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
